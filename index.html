@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Processes Educational Game</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #333;
+}
+#registration-screen {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 90%;
+  max-width: 500px;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+#registration-screen h2 { color: #4CAF50; margin-bottom: 20px; }
+#registration-screen input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 1em;
+}
+#registration-screen input:focus { border-color: #4CAF50; outline: none; }
+#start-btn {
+  width: 100%;
+  padding: 15px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.2em;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all 0.3s;
+}
+#start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+#start-btn:not(:disabled):hover { background: #45a049; transform: translateY(-2px); }
+
+#game-screen {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 20px;
+}
+#info-panel {
+  width: 250px;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+  font-size: 0.9em;
+}
+#info-panel h3 { color: #4CAF50; margin-bottom: 15px; text-align: center; }
+#info-panel p { margin: 8px 0; line-height: 1.4; }
+#info-panel hr { margin: 15px 0; border: 1px solid #eee; }
+.small-text { font-size: 0.8em; color: #666; font-style: italic; margin-top: 15px; text-align: center; }
+
+#main-content {
+  flex: 1;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  min-height: 600px;
+  position: relative;
+}
+#main-content.fade-in { animation: fadeIn 0.5s ease; }
+
+#tree-panel {
+  width: 300px;
+  background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  text-align: center;
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+  transition: all 0.5s;
+}
+#tree-panel h3 { color: #2e7d32; margin-bottom: 10px; }
+#tree-svg { width: 100%; height: 400px; }
+#tree-stage-name { font-weight: bold; color: #4CAF50; font-size: 1.2em; margin-top: 10px; }
+#tree-panel.glow {
+  box-shadow: 0 0 30px #FFD700, 0 0 60px #FFD700;
+  animation: pulse 2s infinite;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #8BC34A);
+  transition: width 0.5s ease;
+}
+#question-counter { font-weight: bold; color: #666; margin-bottom: 10px; }
+#question-text { font-size: 1.4em; margin-bottom: 25px; color: #333; line-height: 1.4; }
+
+.option-btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  background: #f0f0f0;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: left;
+}
+.option-btn:hover:not(:disabled) { background: #e0e0e0; border-color: #bbb; transform: translateX(5px); }
+.option-btn.correct { background: #c8e6c9; border-color: #4CAF50; color: #2e7d32; }
+.option-btn.incorrect { background: #ffcdd2; border-color: #f44336; color: #c62828; }
+.option-btn:disabled { cursor: default; }
+
+.feedback-correct { color: #2e7d32; font-weight: bold; font-size: 1.2em; margin-top: 20px; }
+.feedback-incorrect { color: #c62828; font-weight: bold; font-size: 1.2em; margin-top: 20px; }
+#next-btn {
+  margin-top: 20px;
+  padding: 12px 30px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+#next-btn:hover { background: #45a049; transform: translateY(-2px); }
+
+.matching-area {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  min-height: 400px;
+}
+.matching-col {
+  width: 45%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.match-item {
+  padding: 15px;
+  background: #f0f0f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+  font-size: 1em;
+}
+.match-item:hover:not(.matched) { background: #e0e0e0; }
+.match-item.selected { border-color: #2196F3; background: #e3f2fd; }
+.match-item.matched { background: #c8e6c9; border-color: #4CAF50; cursor: default; }
+#match-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.warning { color: #f44336; font-weight: bold; margin: 10px 0; }
+
+#memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 20px;
+}
+.memory-card {
+  width: 100%;
+  aspect-ratio: 1;
+  perspective: 1000px;
+  cursor: pointer;
+}
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+.memory-card.flipped .card-inner { transform: rotateY(180deg); }
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 1em;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 5px;
+  text-align: center;
+}
+.card-front {
+  background: linear-gradient(135deg, #6e8efb, #a777e3);
+  color: white;
+  font-size: 2em;
+}
+.card-back {
+  background: white;
+  color: #333;
+  transform: rotateY(180deg);
+  border: 2px solid #4CAF50;
+}
+.memory-card.matched .card-back { background: #c8e6c9; }
+
+.results-grid {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+.results-grid p { margin: 10px 0; font-size: 1.1em; }
+.results-grid span { font-weight: bold; color: #4CAF50; }
+
+#certificate {
+  background: white;
+  border: 10px solid #4CAF50;
+  border-radius: 15px;
+  padding: 50px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  max-width: 800px;
+  margin: 0 auto;
+}
+#certificate h1 { color: #4CAF50; font-size: 2.5em; margin-bottom: 20px; }
+#certificate h2 { color: #333; font-size: 2em; margin: 20px 0; text-decoration: underline; text-underline-offset: 10px; }
+#certificate h3 { color: #6e8efb; font-size: 1.5em; margin: 20px 0; }
+.cert-details { margin: 30px 0; font-size: 1.2em; line-height: 2; }
+.cert-footer { display: flex; justify-content: space-around; margin-top: 50px; font-size: 1.2em; }
+.cert-seal { font-size: 4em; }
+.cert-signature { margin-top: 50px; }
+.cert-buttons { text-align: center; margin-top: 30px; }
+.cert-buttons button {
+  padding: 12px 30px;
+  margin: 0 10px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.cert-buttons button:hover { background: #45a049; transform: translateY(-2px); }
+
+#notes-panel {
+  position: fixed;
+  top: 0;
+  right: -400px;
+  width: 350px;
+  height: 100vh;
+  background: white;
+  box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+  transition: right 0.3s ease;
+  z-index: 1000;
+  padding: 20px;
+  overflow-y: auto;
+}
+#notes-panel.open { right: 0; }
+#notes-panel h3 { color: #4CAF50; margin-bottom: 15px; }
+#notes-panel h4 { color: #6e8efb; margin: 15px 0 5px; }
+#notes-panel ul { margin-left: 20px; margin-bottom: 10px; }
+#notes-panel li { margin: 5px 0; line-height: 1.4; }
+#notes-search {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 1em;
+}
+.reminder {
+  background: #fff3cd;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 20px;
+  font-style: italic;
+  color: #856404;
+  border-left: 5px solid #ffc107;
+}
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 1.2em;
+}
+#notes-toggle {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  background: #4CAF50;
+  color: white;
+  padding: 15px 10px;
+  border: none;
+  border-radius: 10px 0 0 10px;
+  cursor: pointer;
+  z-index: 1001;
+  font-size: 1.2em;
+  transition: right 0.3s ease;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+#notes-panel.open ~ #notes-toggle { right: 350px; }
+
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background-color: #f00;
+  animation: confetti-fall 3s linear forwards;
+  z-index: 9999;
+  pointer-events: none;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 30px #FFD700, 0 0 60px #FFD700; }
+  50% { box-shadow: 0 0 50px #FFD700, 0 0 100px #FFD700; }
+  100% { box-shadow: 0 0 30px #FFD700, 0 0 60px #FFD700; }
+}
+
+@media (max-width: 1024px) {
+  #game-screen { flex-direction: column; }
+  #info-panel, #tree-panel { width: 100%; position: static; }
+  #tree-panel { order: -1; }
+  #notes-panel { width: 100%; right: -100%; }
+  #notes-panel.open ~ #notes-toggle { right: 100%; display: none; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #certificate, #certificate * { visibility: visible; }
+  #certificate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 10px solid #4CAF50;
+    box-shadow: none;
+  }
+  .cert-buttons { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="registration-screen">
+  <h2>🌟 Welcome to Energy Processes Game 🌟</h2>
+  <p>Please enter your details to start:</p>
+  <input type="text" id="reg-name" placeholder="Full Name" oninput="validateRegistration()" aria-label="Full Name">
+  <input type="text" id="reg-teacher" placeholder="Teacher Name" oninput="validateRegistration()" aria-label="Teacher Name">
+  <input type="text" id="reg-school" placeholder="School Name" oninput="validateRegistration()" aria-label="School Name">
+  <button id="start-btn" onclick="saveRegistration()" disabled aria-label="Start Game">Start Game</button>
+</div>
+
+<div id="game-screen">
+  <div id="info-panel">
+    <h3>📊 Student Info</h3>
+    <p><strong>Name:</strong> <span id="info-name">-</span></p>
+    <p><strong>Teacher:</strong> <span id="info-teacher">-</span></p>
+    <p><strong>School:</strong> <span id="info-school">-</span></p>
+    <hr>
+    <p><strong>Section:</strong> <span id="info-section">-</span></p>
+    <p><strong>Score:</strong> <span id="info-score">0%</span></p>
+    <p><strong>Graded Completed:</strong> <span id="info-completed">0/20</span></p>
+    <hr>
+    <p><strong>Date:</strong> <span id="info-date">-</span></p>
+    <p><strong>Time:</strong> <span id="info-time">-</span></p>
+    <p><strong>Notes Referenced:</strong> <span id="info-notes">0 times</span></p>
+    <p class="small-text">Score based on MCQ + True/False + Matching only</p>
+  </div>
+
+  <div id="main-content">
+    <!-- Dynamic content goes here -->
+  </div>
+
+  <div id="tree-panel">
+    <h3>🌳 Tree Growth Tracker</h3>
+    <div id="tree-svg"></div>
+    <div id="tree-stage-name">Seed</div>
+  </div>
+</div>
+
+<div id="notes-panel">
+  <button class="close-btn" onclick="closeNotes()" aria-label="Close Notes">✖</button>
+  <h3>📚 Study Notes</h3>
+  <input type="text" id="notes-search" placeholder="Search notes..." oninput="searchNotes(this.value)" aria-label="Search Notes">
+  <div id="notes-content">
+    <h4>Energy Storage</h4>
+    <ul>
+      <li>Energy can be stored in: Food, Fuels, Batteries (chemical energy)</li>
+      <li>Charging a battery → stores energy</li>
+      <li>Plants (photosynthesis) → store energy from sunlight</li>
+    </ul>
+    <h4>Energy Release</h4>
+    <ul>
+      <li>Burning fuel → releases energy</li>
+      <li>Burning wood in a campfire → releases thermal energy (heat)</li>
+    </ul>
+    <h4>Absorbing Thermal Energy</h4>
+    <ul>
+      <li>Pizza baking in an oven: absorbs thermal energy</li>
+      <li>Ice melting → absorbs thermal energy</li>
+      <li>Water evaporating → absorbs thermal energy</li>
+    </ul>
+    <h4>Exothermic Reactions</h4>
+    <ul>
+      <li>Releases more energy than it absorbs</li>
+      <li>Products have less stored energy than reactants</li>
+      <li>Warm container = exothermic</li>
+    </ul>
+    <h4>Comparing Examples</h4>
+    <ul>
+      <li>Pizza: absorbs thermal energy</li>
+      <li>Campfire: releases thermal energy</li>
+    </ul>
+    <p class="reminder">Use these notes to help you answer — but try to remember on your own first!</p>
+  </div>
+</div>
+<button id="notes-toggle" aria-label="Open Study Notes">📖 Study Notes</button>
+
+<script>
+let state = {
+  studentName: '', teacherName: '', schoolName: '',
+  currentSection: 'registration',
+  mcqIndex: 0, mcqScore: 0,
+  tfIndex: 0, tfScore: 0,
+  matchingIncorrect: 0, matchingScore: 0,
+  memoryMoves: 0, memoryPairs: 0,
+  notesOpened: 0, totalCorrectPoints: 0, treeStage: 1
+};
+
+let mcqQuestions = [
+  { q: "Which of the following stores chemical energy?", options: ["Food", "Light", "Sound", "Heat"], answer: 0 },
+  { q: "What type of energy is stored in a battery?", options: ["Thermal", "Chemical", "Kinetic", "Nuclear"], answer: 1 },
+  { q: "When a campfire burns wood, what type of energy is released to the surroundings?", options: ["Chemical", "Thermal", "Nuclear", "Electrical"], answer: 1 },
+  { q: "What happens when a pizza bakes in an oven?", options: ["It releases thermal energy", "It absorbs thermal energy", "It creates chemical energy", "It becomes an exothermic reaction"], answer: 1 },
+  { q: "In an exothermic reaction, the products have:", options: ["More stored energy than reactants", "Less stored energy than reactants", "The same stored energy", "No stored energy"], answer: 1 },
+  { q: "If a container feels warm during a reaction, the reaction is:", options: ["Endothermic", "Exothermic", "Neutral", "Absorbing energy"], answer: 1 },
+  { q: "Which process absorbs thermal energy?", options: ["Burning wood", "Ice melting", "A campfire", "Burning fuel"], answer: 1 },
+  { q: "Photosynthesis is an example of:", options: ["Releasing energy", "Storing energy", "Exothermic reaction", "Melting"], answer: 1 },
+  { q: "What is the main difference between a campfire and a pizza baking?", options: ["Both release energy", "Both absorb energy", "Campfire releases energy, pizza absorbs energy", "Campfire absorbs energy, pizza releases energy"], answer: 2 },
+  { q: "Water evaporating is an example of:", options: ["Releasing thermal energy", "Absorbing thermal energy", "Exothermic reaction", "Chemical energy storage"], answer: 1 }
+];
+
+let tfQuestions = [
+  { q: "Charging a battery stores energy.", answer: true },
+  { q: "An exothermic reaction absorbs more energy than it releases.", answer: false },
+  { q: "Burning fuel is an example of releasing energy.", answer: true },
+  { q: "Pizza baking in an oven releases thermal energy to the surroundings.", answer: false },
+  { q: "In an exothermic reaction, the products have less stored energy than the reactants.", answer: true }
+];
+
+let matchItems = [
+  { id: 1, left: "Burning wood in a campfire", right: "Releases thermal energy to surroundings" },
+  { id: 2, left: "Pizza baking in an oven", right: "Absorbs thermal energy from oven" },
+  { id: 3, left: "Charging a battery", right: "Stores chemical energy" },
+  { id: 4, left: "Ice melting", right: "Absorbs thermal energy to change state" },
+  { id: 5, left: "An exothermic reaction", right: "Products have less stored energy than reactants" }
+];
+
+let memoryCards = [
+  { id: 1, text: "Food" }, { id: 1, text: "Stores Chemical Energy" },
+  { id: 2, text: "Campfire" }, { id: 2, text: "Releases Thermal Energy" },
+  { id: 3, text: "Pizza Baking" }, { id: 3, text: "Absorbs Thermal Energy" },
+  { id: 4, text: "Ice Melting" }, { id: 4, text: "Absorbs Thermal Energy" },
+  { id: 5, text: "Exothermic" }, { id: 5, text: "Warm Container" },
+  { id: 6, text: "Photosynthesis" }, { id: 6, text: "Stores Sunlight Energy" },
+  { id: 7, text: "Water Evaporating" }, { id: 7, text: "Absorbs Thermal Energy" },
+  { id: 8, text: "Charging Battery" }, { id: 8, text: "Stores Chemical Energy" }
+];
+
+let selectedLeft = null, matchedPairs = 0;
+let flippedCards = [], matchedMemoryPairs = 0;
+let audioCtx;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playSound(type) {
+  if (!audioCtx) return;
+  if (type === 'correct') {
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = 800; gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+  } else if (type === 'incorrect') {
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = 200; osc.type = 'sawtooth'; gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+  } else if (type === 'complete') {
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = freq; gain.gain.setValueAtTime(0.5, audioCtx.currentTime + i * 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.2 + 0.5);
+      osc.start(audioCtx.currentTime + i * 0.2); osc.stop(audioCtx.currentTime + i * 0.2 + 0.5);
+    });
+  } else if (type === 'achievement') {
+    [523, 659, 784].forEach(freq => {
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = freq; gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
+      osc.start(); osc.stop(audioCtx.currentTime + 2);
+    });
+  } else if (type === 'certificate') {
+    [392, 523, 659, 784, 1047].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = freq; osc.type = 'triangle'; gain.gain.setValueAtTime(0.5, audioCtx.currentTime + i * 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.3 + 1);
+      osc.start(audioCtx.currentTime + i * 0.3); osc.stop(audioCtx.currentTime + i * 0.3 + 1);
+    });
+  }
+}
+
+function shuffle(array) {
+  let currentIndex = array.length, randomIndex;
+  while (currentIndex != 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex); currentIndex--;
+    [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+  }
+  return array;
+}
+
+function prepareMCQs() {
+  mcqQuestions = shuffle([...mcqQuestions]).map(q => {
+    let options = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+    options = shuffle(options);
+    return { q: q.q, options: options.map(o => o.text), answer: options.findIndex(o => o.isCorrect) };
+  });
+}
+
+function prepareTFs() { tfQuestions = shuffle([...tfQuestions]); }
+
+function validateRegistration() {
+  const name = document.getElementById('reg-name').value.trim();
+  const teacher = document.getElementById('reg-teacher').value.trim();
+  const school = document.getElementById('reg-school').value.trim();
+  const btn = document.getElementById('start-btn');
+  if (name && teacher && school) { btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
+  else { btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
+}
+
+function saveRegistration() {
+  initAudio();
+  state.studentName = document.getElementById('reg-name').value.trim();
+  state.teacherName = document.getElementById('reg-teacher').value.trim();
+  state.schoolName = document.getElementById('reg-school').value.trim();
+  localStorage.setItem('studentName', state.studentName);
+  localStorage.setItem('teacherName', state.teacherName);
+  localStorage.setItem('schoolName', state.schoolName);
+  startGame();
+}
+
+function loadRegistration() {
+  const name = localStorage.getItem('studentName');
+  const teacher = localStorage.getItem('teacherName');
+  const school = localStorage.getItem('schoolName');
+  if (name) document.getElementById('reg-name').value = name;
+  if (teacher) document.getElementById('reg-teacher').value = teacher;
+  if (school) document.getElementById('reg-school').value = school;
+  state.studentName = name || ''; state.teacherName = teacher || ''; state.schoolName = school || '';
+  validateRegistration();
+}
+
+function startGame() {
+  document.getElementById('registration-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  prepareMCQs(); prepareTFs();
+  state.currentSection = 'Multiple Choice Questions';
+  state.mcqIndex = 0; state.mcqScore = 0;
+  state.tfIndex = 0; state.tfScore = 0;
+  state.matchingIncorrect = 0; state.matchingScore = 0;
+  state.totalCorrectPoints = 0; state.treeStage = 1;
+  matchedPairs = 0; matchedMemoryPairs = 0; selectedLeft = null; flippedCards = [];
+  updateInfoPanel(); updateTree(); showMCQ();
+}
+
+function updateInfoPanel() {
+  document.getElementById('info-name').textContent = state.studentName || '-';
+  document.getElementById('info-teacher').textContent = state.teacherName || '-';
+  document.getElementById('info-school').textContent = state.schoolName || '-';
+  document.getElementById('info-section').textContent = state.currentSection;
+  document.getElementById('info-score').textContent = ((state.totalCorrectPoints / 20) * 100).toFixed(1) + '%';
+  document.getElementById('info-completed').textContent = `${state.totalCorrectPoints}/20`;
+  document.getElementById('info-notes').textContent = state.notesOpened + ' times';
+}
+
+function getTreeSVG(stage) {
+  let svg = `<svg viewBox="0 0 200 300" width="100%" height="100%">`;
+  svg += `<defs><radialGradient id="glow"><stop offset="0%" stop-color="#FFD700" stop-opacity="0.8"/><stop offset="100%" stop-color="#FFD700" stop-opacity="0"/></radialGradient></defs>`;
+  svg += `<rect x="0" y="250" width="200" height="50" fill="#8B4513" />`;
+  svg += `<ellipse cx="100" cy="250" rx="100" ry="15" fill="#654321" />`;
+  if (stage >= 1) svg += `<ellipse cx="100" cy="245" rx="8" ry="5" fill="#D2691E" />`;
+  if (stage >= 2) {
+    svg += `<path d="M100 245 Q95 220 100 200" stroke="#228B22" stroke-width="3" fill="none" />`;
+    svg += `<ellipse cx="95" cy="210" rx="6" ry="3" fill="#32CD32" transform="rotate(-30 95 210)" />`;
+    svg += `<ellipse cx="105" cy="215" rx="6" ry="3" fill="#32CD32" transform="rotate(30 105 215)" />`;
+  }
+  if (stage >= 3) {
+    svg += `<path d="M100 245 Q95 190 100 160" stroke="#228B22" stroke-width="4" fill="none" />`;
+    svg += `<ellipse cx="90" cy="180" rx="10" ry="5" fill="#32CD32" transform="rotate(-40 90 180)" />`;
+    svg += `<ellipse cx="110" cy="190" rx="10" ry="5" fill="#32CD32" transform="rotate(40 110 190)" />`;
+    svg += `<ellipse cx="100" cy="160" rx="12" ry="6" fill="#32CD32" />`;
+  }
+  if (stage >= 4) {
+    svg += `<path d="M100 245 Q95 160 100 120" stroke="#228B22" stroke-width="5" fill="none" />`;
+    svg += `<circle cx="85" cy="150" r="15" fill="#32CD32" />`;
+    svg += `<circle cx="115" cy="160" r="15" fill="#32CD32" />`;
+    svg += `<circle cx="100" cy="120" r="18" fill="#32CD32" />`;
+  }
+  if (stage >= 5) {
+    svg += `<rect x="95" y="150" width="10" height="100" fill="#8B4513" />`;
+    svg += `<circle cx="80" cy="140" r="20" fill="#228B22" />`;
+    svg += `<circle cx="120" cy="140" r="20" fill="#228B22" />`;
+    svg += `<circle cx="100" cy="110" r="25" fill="#228B22" />`;
+  }
+  if (stage >= 6) {
+    svg += `<rect x="92" y="120" width="16" height="130" fill="#8B4513" />`;
+    svg += `<circle cx="70" cy="120" r="25" fill="#228B22" />`;
+    svg += `<circle cx="130" cy="120" r="25" fill="#228B22" />`;
+    svg += `<circle cx="100" cy="80" r="35" fill="#228B22" />`;
+  }
+  if (stage >= 7) {
+    svg += `<rect x="88" y="100" width="24" height="150" fill="#8B4513" />`;
+    svg += `<circle cx="60" cy="100" r="30" fill="#006400" />`;
+    svg += `<circle cx="140" cy="100" r="30" fill="#006400" />`;
+    svg += `<circle cx="100" cy="60" r="45" fill="#006400" />`;
+    svg += `<circle cx="80" cy="70" r="35" fill="#228B22" />`;
+    svg += `<circle cx="120" cy="70" r="35" fill="#228B22" />`;
+  }
+  if (stage >= 8) {
+    svg += `<rect x="85" y="80" width="30" height="170" fill="#654321" />`;
+    svg += `<path d="M85 200 Q60 180 50 150" stroke="#654321" stroke-width="8" fill="none" />`;
+    svg += `<path d="M115 200 Q140 180 150 150" stroke="#654321" stroke-width="8" fill="none" />`;
+    svg += `<circle cx="50" cy="90" r="35" fill="#006400" />`;
+    svg += `<circle cx="150" cy="90" r="35" fill="#006400" />`;
+    svg += `<circle cx="100" cy="40" r="55" fill="#006400" />`;
+    svg += `<circle cx="70" cy="60" r="40" fill="#228B22" />`;
+    svg += `<circle cx="130" cy="60" r="40" fill="#228B22" />`;
+    svg += `<circle cx="80" cy="50" r="8" fill="#FF4500" />`;
+    svg += `<circle cx="120" cy="70" r="8" fill="#FF4500" />`;
+    svg += `<circle cx="60" cy="100" r="8" fill="#FF4500" />`;
+    svg += `<circle cx="140" cy="110" r="8" fill="#FF4500" />`;
+    svg += `<circle cx="100" cy="90" r="8" fill="#FF4500" />`;
+    svg += `<circle cx="100" cy="100" r="120" fill="url(#glow)" opacity="0.5" />`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+function updateTree() {
+  let stage = 1;
+  if (state.totalCorrectPoints >= 19) stage = 8;
+  else if (state.totalCorrectPoints >= 16) stage = 7;
+  else if (state.totalCorrectPoints >= 13) stage = 6;
+  else if (state.totalCorrectPoints >= 10) stage = 5;
+  else if (state.totalCorrectPoints >= 7) stage = 4;
+  else if (state.totalCorrectPoints >= 4) stage = 3;
+  else if (state.totalCorrectPoints >= 2) stage = 2;
+  
+  if (stage > state.treeStage) { state.treeStage = stage; playSound('complete'); }
+  
+  const stageNames = ["", "Seed", "Sprout", "Seedling", "Young Plant", "Small Sapling", "Tall Sapling", "Small Tree", "Full Tree with Fruits"];
+  document.getElementById('tree-svg').innerHTML = getTreeSVG(state.treeStage);
+  document.getElementById('tree-stage-name').textContent = stageNames[state.treeStage];
+  
+  if (state.treeStage === 8) document.getElementById('tree-panel').classList.add('glow');
+  else document.getElementById('tree-panel').classList.remove('glow');
+}
+
+function animateTransition() {
+  const container = document.getElementById('main-content');
+  container.classList.remove('fade-in');
+  void container.offsetWidth;
+  container.classList.add('fade-in');
+}
+
+function showMCQ() {
+  state.currentSection = 'Multiple Choice Questions';
+  updateInfoPanel(); animateTransition();
+  const q = mcqQuestions[state.mcqIndex];
+  document.getElementById('main-content').innerHTML = `
+    <div class="progress-bar"><div id="progress-fill" style="width:${(state.mcqIndex/10)*100}%"></div></div>
+    <p id="question-counter">Question ${state.mcqIndex + 1} of 10</p>
+    <h2 id="question-text">${q.q}</h2>
+    <div id="options-container"></div>
+    <div id="feedback-container"></div>
+    <button id="next-btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+  `;
+  const optContainer = document.getElementById('options-container');
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn'; btn.textContent = opt;
+    btn.onclick = () => checkMCQ(idx);
+    optContainer.appendChild(btn);
+  });
+}
+
+function checkMCQ(selected) {
+  const q = mcqQuestions[state.mcqIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(btn => btn.disabled = true);
+  const feedback = document.getElementById('feedback-container');
+  if (selected === q.answer) {
+    btns[selected].classList.add('correct');
+    feedback.innerHTML = '<p class="feedback-correct">✅ Correct! Great job!</p>';
+    state.mcqScore++; state.totalCorrectPoints++; playSound('correct');
+  } else {
+    btns[selected].classList.add('incorrect'); btns[q.answer].classList.add('correct');
+    feedback.innerHTML = `<p class="feedback-incorrect">❌ Incorrect. The correct answer is: ${q.options[q.answer]}</p>`;
+    playSound('incorrect');
+  }
+  updateTree(); updateInfoPanel();
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function showTF() {
+  state.currentSection = 'True/False';
+  updateInfoPanel(); animateTransition();
+  const q = tfQuestions[state.tfIndex];
+  document.getElementById('main-content').innerHTML = `
+    <div class="progress-bar"><div id="progress-fill" style="width:${(state.tfIndex/5)*100}%"></div></div>
+    <p id="question-counter">Question ${state.tfIndex + 1} of 5</p>
+    <h2 id="question-text">${q.q}</h2>
+    <div id="options-container"></div>
+    <div id="feedback-container"></div>
+    <button id="next-btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+  `;
+  const optContainer = document.getElementById('options-container');
+  ['True', 'False'].forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn'; btn.textContent = val;
+    btn.onclick = () => checkTF(val === 'True');
+    optContainer.appendChild(btn);
+  });
+}
+
+function checkTF(selected) {
+  const q = tfQuestions[state.tfIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(btn => btn.disabled = true);
+  const feedback = document.getElementById('feedback-container');
+  if (selected === q.answer) {
+    btns[selected ? 0 : 1].classList.add('correct');
+    feedback.innerHTML = '<p class="feedback-correct">✅ Correct! Great job!</p>';
+    state.tfScore++; state.totalCorrectPoints++; playSound('correct');
+  } else {
+    btns[selected ? 0 : 1].classList.add('incorrect'); btns[q.answer ? 0 : 1].classList.add('correct');
+    feedback.innerHTML = `<p class="feedback-incorrect">❌ Incorrect. The correct answer is: ${q.answer}</p>`;
+    playSound('incorrect');
+  }
+  updateTree(); updateInfoPanel();
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  if (state.currentSection === 'Multiple Choice Questions') {
+    state.mcqIndex++;
+    if (state.mcqIndex < 10) showMCQ();
+    else {
+      if (state.mcqScore < 7) { alert(`You scored ${state.mcqScore}/10. You need at least 7 to continue. Resetting progress...`); resetProgress(); }
+      else { playSound('complete'); showTF(); }
+    }
+  } else if (state.currentSection === 'True/False') {
+    state.tfIndex++;
+    if (state.tfIndex < 5) showTF();
+    else {
+      if (state.tfScore < 3) { alert(`You scored ${state.tfScore}/5. You need at least 3 to continue. Resetting progress...`); resetProgress(); }
+      else { playSound('complete'); startMatching(); }
+    }
+  }
+}
+
+function startMatching() {
+  state.currentSection = 'Matching';
+  updateInfoPanel(); animateTransition();
+  document.getElementById('main-content').innerHTML = `
+    <h2>Match the Process to the Description</h2>
+    <p>Click an item on the left, then click its match on the right.</p>
+    <p class="warning">⚠️ You have a maximum of 8 incorrect attempts!</p>
+    <p>Incorrect Attempts: <span id="match-incorrect">0</span> / 8</p>
+    <div class="matching-area">
+      <div class="matching-col" id="match-left"></div>
+      <div class="matching-col" id="match-right"></div>
+      <svg id="match-svg"></svg>
+    </div>
+  `;
+  const leftCol = document.getElementById('match-left');
+  const rightCol = document.getElementById('match-right');
+  let shuffledRight = shuffle([...matchItems]);
+  matchItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'match-item'; div.textContent = item.left;
+    div.dataset.id = item.id; div.dataset.side = 'left';
+    div.onclick = () => selectMatchItem(div);
+    leftCol.appendChild(div);
+  });
+  shuffledRight.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'match-item'; div.textContent = item.right;
+    div.dataset.id = item.id; div.dataset.side = 'right';
+    div.onclick = () => selectMatchItem(div);
+    rightCol.appendChild(div);
+  });
+}
+
+function selectMatchItem(el) {
+  if (el.classList.contains('matched')) return;
+  if (el.dataset.side === 'left') {
+    document.querySelectorAll('#match-left .match-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected'); selectedLeft = el;
+  } else if (el.dataset.side === 'right' && selectedLeft) {
+    drawMatchLine(selectedLeft, el);
+  }
+}
+
+function drawMatchLine(leftEl, rightEl) {
+  const svg = document.getElementById('match-svg');
+  const container = document.querySelector('.matching-area');
+  const containerRect = container.getBoundingClientRect();
+  const leftRect = leftEl.getBoundingClientRect();
+  const rightRect = rightEl.getBoundingClientRect();
+  const x1 = leftRect.right - containerRect.left;
+  const y1 = leftRect.top + leftRect.height / 2 - containerRect.top;
+  const x2 = rightRect.left - containerRect.left;
+  const y2 = rightRect.top + rightRect.height / 2 - containerRect.top;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+  line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+  line.setAttribute("stroke", "#999"); line.setAttribute("stroke-width", "3");
+  svg.appendChild(line);
+  if (leftEl.dataset.id === rightEl.dataset.id) {
+    line.setAttribute("stroke", "#4CAF50");
+    leftEl.classList.add('matched'); rightEl.classList.add('matched');
+    leftEl.classList.remove('selected');
+    matchedPairs++; state.matchingScore++; state.totalCorrectPoints++;
+    playSound('correct'); updateTree(); updateInfoPanel();
+    if (matchedPairs === 5) setTimeout(() => { playSound('complete'); checkPerformanceGate(); }, 500);
+  } else {
+    line.setAttribute("stroke", "#f44336");
+    state.matchingIncorrect++;
+    document.getElementById('match-incorrect').textContent = state.matchingIncorrect;
+    playSound('incorrect');
+    setTimeout(() => { if(svg.contains(line)) svg.removeChild(line); }, 1000);
+    if (state.matchingIncorrect >= 8) setTimeout(() => { alert("Too many incorrect attempts! Resetting progress..."); resetProgress(); }, 1000);
+  }
+  selectedLeft = null;
+}
+
+function checkPerformanceGate() {
+  const scorePercent = (state.totalCorrectPoints / 20) * 100;
+  if (scorePercent < 75) {
+    alert(`Your score is ${scorePercent.toFixed(1)}%. You need at least 75% to continue. Resetting progress...`);
+    resetProgress();
+  } else {
+    state.treeStage = 8; updateTree();
+    createConfetti(); playSound('achievement');
+    alert(`Congratulations! You scored ${scorePercent.toFixed(1)}%. The tree has fully grown! Continue to the Memory Game.`);
+    startMemoryGame();
+  }
+}
+
+function startMemoryGame() {
+  state.currentSection = 'Memory Game';
+  updateInfoPanel(); animateTransition();
+  document.getElementById('main-content').innerHTML = `
+    <h2>Matching Memory Game</h2>
+    <p class="info">This activity is not graded, but you must complete it to receive your certificate!</p>
+    <p>Moves: <span id="mem-moves">0</span> / 90 | Pairs: <span id="mem-pairs">0</span> / 8</p>
+    <div id="memory-grid"></div>
+  `;
+  const grid = document.getElementById('memory-grid');
+  let shuffled = shuffle([...memoryCards]);
+  shuffled.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'memory-card'; div.dataset.id = card.id;
+    div.innerHTML = `<div class="card-inner"><div class="card-front">?</div><div class="card-back">${card.text}</div></div>`;
+    div.onclick = () => flipCard(div);
+    grid.appendChild(div);
+  });
+}
+
+function flipCard(el) {
+  if (el.classList.contains('flipped') || el.classList.contains('matched') || flippedCards.length === 2) return;
+  el.classList.add('flipped'); flippedCards.push(el);
+  if (flippedCards.length === 2) {
+    state.memoryMoves++;
+    document.getElementById('mem-moves').textContent = state.memoryMoves;
+    if (state.memoryMoves > 90) {
+      setTimeout(() => { alert("Too many moves! Resetting progress..."); resetProgress(); }, 500);
+      return;
+    }
+    const [card1, card2] = flippedCards;
+    if (card1.dataset.id === card2.dataset.id) {
+      card1.classList.add('matched'); card2.classList.add('matched');
+      matchedMemoryPairs++;
+      document.getElementById('mem-pairs').textContent = matchedMemoryPairs;
+      playSound('correct'); flippedCards = [];
+      if (matchedMemoryPairs === 8) setTimeout(() => { playSound('achievement'); createConfetti(); showResults(); }, 500);
+    } else {
+      playSound('incorrect');
+      setTimeout(() => {
+        card1.classList.remove('flipped'); card2.classList.remove('flipped');
+        flippedCards = [];
+      }, 1000);
+    }
+  }
+}
+
+function showResults() {
+  state.currentSection = 'Results';
+  updateInfoPanel(); animateTransition();
+  const percent = ((state.totalCorrectPoints / 20) * 100).toFixed(1);
+  const incorrect = 20 - state.totalCorrectPoints;
+  let rating = "Good";
+  if (percent >= 90) rating = "Excellent 🌟";
+  else if (percent >= 80) rating = "Very Good 🎉";
+  else if (percent >= 75) rating = "Satisfactory 👍";
+  
+  document.getElementById('main-content').innerHTML = `
+    <h2>🎉 Final Results</h2>
+    <div class="results-grid">
+      <p><strong>Student Name:</strong> <span>${state.studentName}</span></p>
+      <p><strong>Teacher Name:</strong> <span>${state.teacherName}</span></p>
+      <p><strong>School Name:</strong> <span>${state.schoolName}</span></p>
+      <p><strong>Total Score:</strong> <span>${state.totalCorrectPoints} / 20</span></p>
+      <p><strong>Final Percentage:</strong> <span>${percent}%</span></p>
+      <p><strong>Correct Answers:</strong> <span>${state.totalCorrectPoints}</span></p>
+      <p><strong>Incorrect Answers:</strong> <span>${incorrect}</span></p>
+      <p><strong>MCQ Score:</strong> <span>${state.mcqScore} / 10</span></p>
+      <p><strong>True/False Score:</strong> <span>${state.tfScore} / 5</span></p>
+      <p><strong>Matching Score:</strong> <span>${state.matchingScore} / 5</span></p>
+      <p><strong>Memory Game:</strong> <span>Completed ✅</span></p>
+      <p><strong>Completion Date:</strong> <span>${new Date().toLocaleDateString()}</span></p>
+      <p><strong>Completion Time:</strong> <span>${new Date().toLocaleTimeString()}</span></p>
+      <p><strong>Tree Growth:</strong> <span>Fully Grown with Fruits 🌳🍎</span></p>
+      <p><strong>Study Notes Referenced:</strong> <span>${state.notesOpened} times</span></p>
+      <p><strong>Performance Rating:</strong> <span>${rating}</span></p>
+    </div>
+    <button id="next-btn" onclick="showCertificate()">View Certificate 🎓</button>
+  `;
+}
+
+function showCertificate() {
+  state.currentSection = 'Certificate';
+  updateInfoPanel(); animateTransition();
+  const percent = ((state.totalCorrectPoints / 20) * 100).toFixed(1);
+  document.getElementById('main-content').innerHTML = `
+    <div id="certificate">
+      <h1>🎓 Certificate of Successful Completion</h1>
+      <p>This is to certify that</p>
+      <h2>${state.studentName}</h2>
+      <p>has successfully completed the</p>
+      <h3>Energy Processes Educational Game</h3>
+      <p>with a final score of <strong>${percent}%</strong></p>
+      <div class="cert-details">
+        <p><strong>Teacher:</strong> ${state.teacherName}</p>
+        <p><strong>School:</strong> ${state.schoolName}</p>
+        <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+      </div>
+      <div class="cert-footer">
+        <div class="cert-seal">🏆</div>
+        <div class="cert-signature">_________________<br>Teacher Signature</div>
+      </div>
+    </div>
+    <div class="cert-buttons">
+      <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+      <button onclick="downloadPDF()">⬇️ Download as PDF</button>
+      <button onclick="resetGame()">🔄 Play Again</button>
+    </div>
+  `;
+  playSound('certificate'); createConfetti();
+}
+
+function downloadPDF() {
+  const cert = document.getElementById('certificate').innerHTML;
+  const win = window.open('', '', 'width=800,height=600');
+  win.document.write(`
+    <html><head><title>Certificate</title>
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 50px; }
+      h1 { color: #4CAF50; font-size: 2.5em; }
+      h2 { color: #333; font-size: 2em; margin: 20px 0; text-decoration: underline; }
+      h3 { color: #6e8efb; font-size: 1.5em; }
+      .cert-details { margin: 30px 0; font-size: 1.2em; line-height: 2; }
+      .cert-footer { display: flex; justify-content: space-around; margin-top: 50px; }
+      .cert-seal { font-size: 4em; }
+      .cert-signature { margin-top: 50px; font-size: 1.2em; }
+    </style></head><body>${cert}
+    <script>window.onload = function() { setTimeout(function() { window.print(); window.close(); }, 500); }<\/script>
+    </body></html>
+  `);
+  win.document.close();
+}
+
+function resetProgress() {
+  state.mcqIndex = 0; state.mcqScore = 0;
+  state.tfIndex = 0; state.tfScore = 0;
+  state.matchingIncorrect = 0; state.matchingScore = 0;
+  state.memoryMoves = 0; state.memoryPairs = 0;
+  state.totalCorrectPoints = 0; state.treeStage = 1;
+  state.currentSection = 'registration';
+  matchedPairs = 0; matchedMemoryPairs = 0; selectedLeft = null; flippedCards = [];
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('registration-screen').style.display = 'flex';
+  document.getElementById('reg-name').value = state.studentName;
+  document.getElementById('reg-teacher').value = state.teacherName;
+  document.getElementById('reg-school').value = state.schoolName;
+  validateRegistration(); updateTree(); updateInfoPanel();
+}
+
+function resetGame() {
+  state.notesOpened = 0;
+  resetProgress();
+}
+
+function createConfetti() {
+  const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff'];
+  for (let i = 0; i < 100; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    document.body.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+function closeNotes() { document.getElementById('notes-panel').classList.remove('open'); }
+
+function searchNotes(query) {
+  const notesContent = document.getElementById('notes-content');
+  if (!notesContent.dataset.original) notesContent.dataset.original = notesContent.innerHTML;
+  let html = notesContent.dataset.original;
+  if (!query) { notesContent.innerHTML = html; return; }
+  const regex = new RegExp(`(${query})`, 'gi');
+  notesContent.innerHTML = html.replace(regex, '<mark style="background:#ffeb3b;padding:2px;">$1</mark>');
+}
+
+document.getElementById('notes-toggle').onclick = () => {
+  const panel = document.getElementById('notes-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) { state.notesOpened++; updateInfoPanel(); }
+};
+
+setInterval(() => {
+  const now = new Date();
+  const dateEl = document.getElementById('info-date');
+  const timeEl = document.getElementById('info-time');
+  if(dateEl) dateEl.textContent = now.toLocaleDateString();
+  if(timeEl) timeEl.textContent = now.toLocaleTimeString();
+}, 1000);
+
+window.onload = () => { loadRegistration(); updateTree(); };
+</script>
+</body>
+</html>
